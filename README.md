@@ -1,15 +1,37 @@
-# CloudVault
+<div align="center">
 
-**A secure cloud-based file storage and sharing platform**, a Google Drive / Dropbox-style web app built on AWS.
+# ☁️ CloudVault
+
+**A secure cloud-based file storage and sharing platform**<br>
+A Google Drive / Dropbox-style web app built on AWS
+
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Amazon%20RDS-4169E1?logo=postgresql&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-EC2%20%7C%20S3%20%7C%20RDS%20%7C%20IAM-FF9900)
+
+[Screenshots](#-screenshots) · [Features](#-features) · [Architecture](#️-architecture) · [Getting started](#-getting-started-local) · [Deployment](#-deployment-on-aws) · [Security](#-security-design)
+
+<img src="docs/screenshots/dashboard.png" alt="CloudVault dashboard with folders, files and file actions" width="900">
+
+</div>
 
 Users can sign up, upload files into folders, download them, and share them with other users or through secure links, with view-only or download permissions that the owner can revoke at any time. Every important action is recorded in an activity log.
 
-> Course project for Cloud Computing, Thapar Institute of Engineering and Technology.
-
+> 🎓 Course project for Cloud Computing, Thapar Institute of Engineering and Technology.
 
 ---
 
-## Features
+## 📸 Screenshots
+
+| Login and sign-up | Sharing |
+|:---:|:---:|
+| <img src="docs/screenshots/login.png" alt="Login and sign-up page" width="440"> | <img src="docs/screenshots/sharing.png" alt="Share dialog with permission, expiry, user and link options" width="440"> |
+| Sign in with email and password | Set permission and expiry, share with a user or a link |
+
+---
+
+## ✨ Features
 
 - **Authentication:** sign-up with email checks, bcrypt-hashed passwords, JWT sessions (8-hour expiry), password change and a limit on repeated failed logins
 - **File management:** drag-and-drop upload (up to 20 MB per file), rename, move, star, search, filter, sort and multi-select
@@ -23,18 +45,11 @@ Users can sign up, upload files into folders, download them, and share them with
 - **Interface:** list and grid views, dark mode, mobile layout
 - **Health checks:** `/health` and `/health/full` (database and S3)
 
-## Architecture
+## 🏗️ Architecture
 
-```
- Browser (HTML + JS)
-        |
-        v
- EC2: Node.js + Express API  ----->  S3 (private, encrypted bucket)
-        |                              ^
-        |                              |  pre-signed URLs (60 s)
-        v
- RDS: PostgreSQL (users, files, folders, shares, logs)
-```
+<div align="center">
+<img src="docs/screenshots/architecture.png" alt="AWS deployment architecture: browser, EC2, RDS, S3 and IAM" width="850">
+</div>
 
 | Component | Technology | AWS service |
 |---|---|---|
@@ -46,7 +61,7 @@ Users can sign up, upload files into folders, download them, and share them with
 | Server permissions | IAM role attached to the instance (no keys on the server) | IAM |
 | Logging | `logs` table plus JSON console logs | App code |
 
-## Project structure
+## 📁 Project structure
 
 ```
 CloudVault/
@@ -58,10 +73,11 @@ CloudVault/
 ├── check.js         # Tests settings, database and S3
 ├── public/          # Frontend (index.html, app.js, styles.css)
 ├── test/            # Unit tests
+├── docs/            # README screenshots
 └── .env             # Local secrets (never committed)
 ```
 
-## Database schema
+## 🗄️ Database schema
 
 | Table | Purpose |
 |---|---|
@@ -71,7 +87,7 @@ CloudVault/
 | `shares` | id, file_id, user_id, token, can_download, revoked, expires_at, created_at |
 | `logs` | id, user_id, action, detail, created_at |
 
-## API overview
+## 🔌 API overview
 
 All routes under `/api` need a login token, except sign-up and login.
 
@@ -90,7 +106,7 @@ All routes under `/api` need a login token, except sign-up and login.
 | GET | `/api/logs` | Your last 100 activity entries |
 | GET | `/health`, `/health/full` | Health checks |
 
-## Getting started (local)
+## 🚀 Getting started (local)
 
 ### Prerequisites
 
@@ -138,7 +154,7 @@ npm start
 
 Open `http://localhost:3000`. Run `npm test` for the unit tests.
 
-## Deployment on AWS
+## 🌐 Deployment on AWS
 
 1. **EC2:** launch an Amazon Linux 2023 instance (t3.micro). Open ports 22 and 3000 in its security group (80 and 443 if you use Nginx with HTTPS).
 2. **IAM role:** attach a role with S3 access to the instance so the server needs no access keys.
@@ -164,7 +180,7 @@ To update the app later:
 cd CloudVault && git pull && npm install && npm run setup-db && pm2 restart cloudvault
 ```
 
-## Security design
+## 🔒 Security design
 
 - Passwords are hashed with bcrypt and never stored in plain text.
 - JWT authentication protects every file route.
@@ -175,7 +191,7 @@ cd CloudVault && git pull && npm install && npm run setup-db && pm2 restart clou
 - The database accepts connections only from the application server's security group once deployed.
 - Failed logins are logged.
 
-## Limitations
+## ⚠️ Limitations
 
 - Files are encrypted at rest, **not end-to-end**. The AWS account administrator can technically access stored files.
 - View-only is enforced by the link type and the browser. A determined user could still save what they can see; true DRM is out of scope.
@@ -185,7 +201,7 @@ cd CloudVault && git pull && npm install && npm run setup-db && pm2 restart clou
 - HTTPS is available only if you set up Nginx with a certificate; the base deployment serves plain HTTP on port 3000.
 - This is a student project. Do not upload sensitive or private files.
 
-## Future work
+## 🔭 Future work
 
 - End-to-end (client-side) encryption
 - Amazon Cognito for authentication
